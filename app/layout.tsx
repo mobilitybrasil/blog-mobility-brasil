@@ -4,6 +4,7 @@ import { Lato } from "next/font/google";
 import { AccessibilityToolbar } from "@/components/accessibility/AccessibilityToolbar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { SITE_URL } from "@/lib/wordpress";
 import "./globals.css";
 
@@ -83,6 +84,7 @@ export default function RootLayout({
         <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
 
         <Footer />
+        <GoogleAnalytics />
       </body>
     </html>
   );
