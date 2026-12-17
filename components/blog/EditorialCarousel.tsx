@@ -205,7 +205,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
               role="group"
               aria-roledescription="slide"
               aria-label={`${index + 1} de ${posts.length}`}
-              className="editorial-banner-slide grid min-w-full shrink-0 snap-start md:grid-cols-[minmax(0,1.16fr)_minmax(20rem,0.84fr)]"
+              className="editorial-banner-slide grid w-full min-w-0 shrink-0 snap-start"
             >
               <Link
                 href={href}

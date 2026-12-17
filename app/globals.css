@@ -493,7 +493,15 @@ html.acessibilidade-audio #barraAcessibilidade * {
 }
 
 .editorial-banner-slide {
-  grid-auto-rows: 1fr;
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 48rem) {
+  .editorial-banner-slide {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+  }
 }
 
 .editorial-banner-image,
