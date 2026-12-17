@@ -33,7 +33,7 @@ export function PostCard({ post, priority = false }: PostCardProps) {
           <WordPressImage
             src={featured.sourceUrl}
             srcSet={featured.srcSet}
-            alt={featured.altText?.trim() || post.title}
+            alt={featured.altText ?? post.title}
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover transition duration-500 group-hover:scale-105"

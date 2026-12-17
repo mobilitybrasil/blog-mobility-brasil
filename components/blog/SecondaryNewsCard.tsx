@@ -35,7 +35,7 @@ export function SecondaryNewsCard({ post }: SecondaryNewsCardProps) {
             <WordPressImage
               src={image.sourceUrl}
               srcSet={image.srcSet}
-              alt={image.altText?.trim() || post.title}
+              alt={image.altText ?? post.title}
               fill
               sizes="(min-width: 1024px) 30vw, 100vw"
               className="object-cover"
@@ -62,7 +62,7 @@ export function SecondaryNewsCard({ post }: SecondaryNewsCardProps) {
             <ArrowUpRightIcon className="size-2 shrink-0 text-[#101828]" />
           </div>
           {excerpt && (
-            <p className="line-clamp-2 text-[14px] leading-[24px] text-[#6B6D70]">
+            <p className="line-clamp-2 text-[14px] leading-[24px] text-[#848688]">
               {excerpt}
             </p>
           )}
@@ -87,7 +87,7 @@ export function SecondaryNewsCard({ post }: SecondaryNewsCardProps) {
             </span>
             <time
               dateTime={post.date}
-              className="text-[10px] leading-none text-[#6B6D70]"
+              className="text-[10px] leading-none text-[#848688]"
             >
               {formatDate(post.date)}
             </time>

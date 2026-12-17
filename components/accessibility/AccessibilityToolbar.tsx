@@ -83,8 +83,10 @@ export function AccessibilityToolbar() {
   const [contraste, setContraste] = useState(false);
   const [audioAtivo, setAudioAtivo] = useState(false);
   const [zoomAberto, setZoomAberto] = useState(false);
+  const [ferramentasAbertas, setFerramentasAbertas] = useState(false);
   const [nivelZoom, setNivelZoom] = useState(1);
   const [ttsSuportado, setTtsSuportado] = useState(false);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
 
   const R = useRef<Internals>({
     baseFont: new WeakMap(),
@@ -370,22 +372,55 @@ export function AccessibilityToolbar() {
   ];
 
   return (
-    <aside id="barraAcessibilidade" className="acessibilidade" role="region" aria-label="Ferramentas de acessibilidade">
-      {ferramentas.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className={`acessibilidade-botao${item.ativo ? " acessibilidade-botao--ativo" : ""}`}
-          aria-label={item.label}
-          aria-pressed={item.ativo ? "true" : "false"}
-          title={item.label}
-          onClick={item.onClick}
-        >
-          <span className="acessibilidade-icone" aria-hidden="true">
-            {item.icone}
-          </span>
-        </button>
-      ))}
+    <aside
+      id="barraAcessibilidade"
+      className="acessibilidade"
+      role="region"
+      aria-label="Ferramentas de acessibilidade"
+      data-open={ferramentasAbertas}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && ferramentasAbertas) {
+          setFerramentasAbertas(false);
+          mobileToggleRef.current?.focus();
+        }
+      }}
+    >
+      <button
+        ref={mobileToggleRef}
+        type="button"
+        className="acessibilidade-botao acessibilidade-botao--mobile-toggle"
+        aria-label={ferramentasAbertas ? "Fechar ferramentas de acessibilidade" : "Abrir ferramentas de acessibilidade"}
+        aria-expanded={ferramentasAbertas}
+        aria-controls="acessibilidade-ferramentas"
+        onClick={() => setFerramentasAbertas((open) => !open)}
+      >
+        <span className="acessibilidade-icone" aria-hidden="true">
+          {ferramentasAbertas ? <IconeMenos /> : <IconeMais />}
+        </span>
+      </button>
+
+      <div id="acessibilidade-ferramentas" className="acessibilidade-ferramentas">
+        {ferramentas.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`acessibilidade-botao${item.ativo ? " acessibilidade-botao--ativo" : ""}`}
+            aria-label={item.label}
+            aria-pressed={item.ativo ? "true" : "false"}
+            title={item.label}
+            onClick={() => {
+              item.onClick();
+              if (item.id !== "lupa" && window.matchMedia("(max-width: 639px)").matches) {
+                setFerramentasAbertas(false);
+              }
+            }}
+          >
+            <span className="acessibilidade-icone" aria-hidden="true">
+              {item.icone}
+            </span>
+          </button>
+        ))}
+      </div>
 
       {zoomAberto && (
         <div className="acessibilidade-zoom" role="group" aria-label="Ajustar tamanho do conteúdo">

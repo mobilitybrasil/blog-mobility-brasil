@@ -49,15 +49,18 @@ export const MOCK_CATEGORY_SHOWCASE: CategoryShowcaseGalleryItem[] = [
 export const MOCK_VIDEO_SHOWCASE: VideoShowcaseItem[] = [
   {
     src: "https://slategrey-dove-397328.hostingersite.com/wp-content/uploads/2026/05/experiencia-real-power-stand-2.mp4",
-    poster: null,
+    poster: "https://cms.mobilitybrasil.com.br/wp-content/uploads/2026/11/POWER-LITE-POWER-STAND-300x300.jpg",
+    title: "Experiência real com Power Stand · 2",
   },
   {
     src: "https://slategrey-dove-397328.hostingersite.com/wp-content/uploads/2026/05/experiencia-real-power-stand.mp4",
-    poster: null,
+    poster: "https://cms.mobilitybrasil.com.br/wp-content/uploads/2026/11/POWER-LITE-POWER-STAND-300x300.jpg",
+    title: "Experiência real com Power Stand",
   },
   {
     src: "https://slategrey-dove-397328.hostingersite.com/wp-content/uploads/2026/05/Cecilia-Passeando.mp4",
     poster: null,
+    title: "Cecília passeando",
   },
   {
     src: "https://slategrey-dove-397328.hostingersite.com/wp-content/uploads/2026/05/Video-HD-720p-4.5Mbps.mp4",
