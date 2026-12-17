@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getCategories } from "@/lib/graphql/queries/categories";
 import { getAllPostSlugs } from "@/lib/graphql/queries/posts";
 import { SITE_URL } from "@/lib/wordpress";
+import { wordpressLegacyLastModified } from "@/lib/wordpressLegacyLastModified";
 import type { Category, CategoryNode } from "@/types/wordpress";
 
 export const revalidate = 3600;
@@ -18,6 +19,7 @@ function flattenCategories(categories: Category[]): CategoryNode[] {
 }
 
 function latestRelevantDate(
+  slug: string,
   published: string,
   modified: string | null,
 ): Date | undefined {
@@ -34,9 +36,10 @@ function latestRelevantDate(
     validModifiedDate &&
     modified?.slice(0, 10) === WORDPRESS_MIGRATION_DATE
   ) {
-    // The migration overwrote the historical edit date, so neither this value
-    // nor the publication date can establish when the content last changed.
-    return undefined;
+    // Use the legacy WordPress record when the migration overwrote the current
+    // modification date; omit lastmod for migrated posts without a match.
+    const legacyDate = wordpressLegacyLastModified[slug];
+    return legacyDate ? new Date(legacyDate) : undefined;
   }
 
   const dates = [validPublishedDate, validModifiedDate].filter(
@@ -60,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const postEntries = posts.map((post) => ({
     url: `${SITE_URL}/${post.category}/${post.slug}`,
-    lastModified: latestRelevantDate(post.date, post.modified),
+    lastModified: latestRelevantDate(post.slug, post.date, post.modified),
   }));
 
   const entries = [
