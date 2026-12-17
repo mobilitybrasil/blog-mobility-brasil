@@ -6,6 +6,10 @@ import type { Category, CategoryNode } from "@/types/wordpress";
 
 export const revalidate = 3600;
 
+// The WordPress migration rewrote `modified` for imported posts on this day.
+// Those timestamps describe the import batch, not edits to the article.
+const WORDPRESS_MIGRATION_DATE = "2026-09-17";
+
 function flattenCategories(categories: Category[]): CategoryNode[] {
   return categories.flatMap((category) => [
     category,
@@ -17,10 +21,27 @@ function latestRelevantDate(
   published: string,
   modified: string | null,
 ): Date | undefined {
-  const dates = [published, modified]
-    .filter((value): value is string => Boolean(value))
-    .map((value) => new Date(value))
-    .filter((date) => !Number.isNaN(date.getTime()));
+  const publishedDate = new Date(published);
+  const validPublishedDate = Number.isNaN(publishedDate.getTime())
+    ? undefined
+    : publishedDate;
+  const modifiedDate = modified ? new Date(modified) : undefined;
+  const validModifiedDate = modifiedDate && !Number.isNaN(modifiedDate.getTime())
+    ? modifiedDate
+    : undefined;
+
+  if (
+    validModifiedDate &&
+    modified?.slice(0, 10) === WORDPRESS_MIGRATION_DATE
+  ) {
+    // The migration overwrote the historical edit date, so neither this value
+    // nor the publication date can establish when the content last changed.
+    return undefined;
+  }
+
+  const dates = [validPublishedDate, validModifiedDate].filter(
+    (date): date is Date => date instanceof Date,
+  );
 
   if (dates.length === 0) return undefined;
   return new Date(Math.max(...dates.map((date) => date.getTime())));

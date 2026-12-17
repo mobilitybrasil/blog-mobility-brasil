@@ -201,6 +201,7 @@ function CategoryCard({ item }: { item: CategoryShowcaseItem }) {
             alt={item.alt || item.title}
             fill
             sizes="(min-width: 1024px) 297px, (min-width: 640px) 50vw, 260px"
+            unoptimized
             className="object-contain"
           />
         ) : (

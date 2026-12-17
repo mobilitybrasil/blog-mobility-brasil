@@ -1,18 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { formatDate, stripHtml } from "@/lib/format";
 import type { PostListItem } from "@/types/wordpress";
-import { LatestNewsMobileCarousel } from "./LatestNewsMobileCarousel";
-import { NewsletterCard } from "./NewsletterCard";
-import { SecondaryNewsCard } from "./SecondaryNewsCard";
+import type { PageContent } from "@/types/wordpress";
+import { VideoShowcase } from "./VideoShowcase";
+import { WordPressImage } from "./WordPressImage";
 
 interface LatestNewsProps {
-  /**
-   * Posts mais recentes em ordem decrescente. Desktop usa `posts[0]` como
-   * destaque e `posts[1]` no card lateral. Mobile usa todos como slides do
-   * carrossel.
-   */
+  /** Posts mais recentes em ordem decrescente. Os três primeiros aparecem em destaque. */
   posts: PostListItem[];
+  videoPage: PageContent | null;
 }
 
 function buildPostHref(post: PostListItem): string {
@@ -20,107 +16,134 @@ function buildPostHref(post: PostListItem): string {
   return `/${category}/${post.slug}`;
 }
 
-function FeaturedNewsCard({ post }: { post: PostListItem }) {
+function PostMeta({ post }: { post: PostListItem }) {
+  const category = post.categories?.nodes[0]?.name;
+
+  return (
+    <p className="text-xs font-semibold text-[#555]">
+      {category ? `${category} · ` : ""}
+      <time dateTime={post.date}>{formatDate(post.date)}</time>
+    </p>
+  );
+}
+
+function LeadStory({ post }: { post: PostListItem }) {
   const href = buildPostHref(post);
   const image = post.featuredImage?.node;
   const excerpt = stripHtml(post.excerpt);
-  const author = post.author?.node;
-  const name = author?.name ?? "Autor desconhecido";
 
   return (
-    <article className="flex flex-col gap-5">
+    <article className="min-w-0">
       <Link
         href={href}
-        className="relative block aspect-[870/366] overflow-hidden rounded-[8px] bg-neutral-100"
+        aria-label={`Ler artigo: ${post.title}`}
+        className="group relative mb-4 block aspect-[5/3] overflow-hidden bg-[#f1f1f1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c05f2]"
       >
         {image?.sourceUrl && (
-          <Image
+          <WordPressImage
             src={image.sourceUrl}
+            srcSet={image.srcSet}
             alt={image.altText ?? post.title}
             fill
-            sizes="(min-width: 1024px) 60vw, 100vw"
-            className="object-cover"
+            sizes="(min-width: 1024px) 58vw, 100vw"
+            className="object-contain transition-opacity duration-300 ease-out motion-reduce:transition-none group-hover:opacity-90"
             priority
+            width={image.mediaDetails?.width}
+            height={image.mediaDetails?.height}
           />
         )}
       </Link>
+      <PostMeta post={post} />
+      <h3 className="mt-2 max-w-[34ch] font-display text-xl font-bold leading-tight tracking-[-0.025em] text-[#0d0d0d] sm:text-[1.7rem]">
+        <Link
+          href={href}
+          className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-[#7c05f2] hover:decoration-[#7c05f2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c05f2]"
+        >
+          {post.title}
+        </Link>
+      </h3>
+      {excerpt && (
+        <p className="mt-2 max-w-[68ch] text-sm leading-6 text-[#555]">
+          {excerpt}
+        </p>
+      )}
+    </article>
+  );
+}
 
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2.5">
-          <div className="flex flex-col gap-4">
-            <h3 className="font-display text-[18px] font-medium leading-tight text-[#101828]">
-              <Link href={href} className="hover:underline">
-                {post.title}
-              </Link>
-            </h3>
-            {excerpt && (
-              <p className="line-clamp-2 text-[14px] leading-[24px] text-[#848688]">
-                {excerpt}
-              </p>
-            )}
-          </div>
-          <div className="h-px w-full bg-[#f1f1f1]" />
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="relative size-10 shrink-0 overflow-hidden rounded-full bg-neutral-200">
-            {author?.avatar?.url && (
-              <Image
-                src={author.avatar.url}
-                alt={name}
-                fill
-                sizes="40px"
-                className="object-cover"
-              />
-            )}
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="font-display text-[12px] font-medium leading-none text-[#101828]">
-              {name}
-            </span>
-            <time
-              dateTime={post.date}
-              className="text-[10px] leading-none text-[#848688]"
-            >
-              {formatDate(post.date)}
-            </time>
-          </div>
-        </div>
+function SupportingStory({ post }: { post: PostListItem }) {
+  const href = buildPostHref(post);
+  const image = post.featuredImage?.node;
+  const excerpt = stripHtml(post.excerpt);
+
+  return (
+    <article className="min-w-0 border-t border-[#d9d9d9] py-4 first:border-t-0 first:pt-0 last:pb-0 md:py-4 md:first:pt-0">
+      <Link
+        href={href}
+        aria-label={`Ler artigo: ${post.title}`}
+        className="group relative mb-3 block aspect-[5/3] overflow-hidden bg-[#f1f1f1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c05f2]"
+      >
+        {image?.sourceUrl && (
+          <WordPressImage
+            src={image.sourceUrl}
+            srcSet={image.srcSet}
+            alt={image.altText ?? post.title}
+            fill
+            sizes="(min-width: 1024px) 32vw, 100vw"
+            className="object-contain transition-opacity duration-300 ease-out motion-reduce:transition-none group-hover:opacity-90"
+            width={image.mediaDetails?.width}
+            height={image.mediaDetails?.height}
+          />
+        )}
+      </Link>
+      <div className="flex min-w-0 flex-col items-start">
+        <PostMeta post={post} />
+        <h3 className="mt-1.5 font-display text-base font-bold leading-snug tracking-[-0.015em] text-[#0d0d0d] sm:text-lg">
+          <Link
+            href={href}
+            className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-[#7c05f2] hover:decoration-[#7c05f2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c05f2]"
+          >
+            {post.title}
+          </Link>
+        </h3>
+        {excerpt && (
+          <p className="mt-1.5 line-clamp-2 text-sm leading-5 text-[#555]">
+            {excerpt}
+          </p>
+        )}
       </div>
     </article>
   );
 }
 
-export function LatestNews({ posts }: LatestNewsProps) {
+export function LatestNews({ posts, videoPage }: LatestNewsProps) {
   if (posts.length === 0) return null;
 
-  const featured = posts[0];
-  const secondary = posts[1] ?? null;
-
   return (
-    <section
-      aria-labelledby="latest-news-heading"
-      className="flex flex-col gap-4 px-6 lg:gap-6"
-    >
-      <h2
-        id="latest-news-heading"
-        className="font-display text-[18px] font-medium text-black lg:text-[20px]"
-      >
-        Leia nossas notícias mais recentes
-      </h2>
-
-      {/* Mobile: carrossel + newsletter empilhada */}
-      <div className="flex flex-col gap-4 lg:hidden">
-        <LatestNewsMobileCarousel posts={posts} />
-        <NewsletterCard />
+    <section aria-labelledby="featured-stories-heading" className="flex flex-col gap-4">
+      <div className="flex items-end justify-between gap-4 border-b border-[#0d0d0d] pb-2.5">
+        <h2
+          id="featured-stories-heading"
+          className="font-display text-2xl font-bold tracking-[-0.025em] text-[#0d0d0d] sm:text-3xl"
+        >
+          Em destaque
+        </h2>
       </div>
 
-      {/* Desktop: card grande + sidebar (secondary + newsletter) */}
-      <div className="hidden gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_452px] lg:items-start">
-        <FeaturedNewsCard post={featured} />
-        <aside className="flex flex-col gap-3 lg:pl-[18px] lg:pr-[32px]">
-          {secondary && <SecondaryNewsCard post={secondary} />}
-          <NewsletterCard />
-        </aside>
+      <div className="grid items-start gap-7 md:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.9fr)] md:grid-rows-[auto_auto] md:gap-x-8 md:gap-y-5 lg:gap-x-9">
+        <div className="min-w-0 md:col-start-1 md:row-start-1">
+          <LeadStory post={posts[0]} />
+        </div>
+        {posts.length > 1 && (
+          <div className="grid content-start md:col-start-2 md:row-span-2 md:row-start-1 md:divide-y md:divide-[#d9d9d9]">
+            {posts.slice(1, 3).map((post) => (
+              <SupportingStory key={post.databaseId} post={post} />
+            ))}
+          </div>
+        )}
+        <div className="md:col-start-1 md:row-start-2">
+          <VideoShowcase page={videoPage} />
+        </div>
       </div>
     </section>
   );
