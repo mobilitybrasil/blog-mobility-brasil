@@ -8,9 +8,7 @@ interface HomeCategoryNavigationProps {
   categories: Category[];
 }
 
-export function HomeCategoryNavigation({
-  categories,
-}: HomeCategoryNavigationProps) {
+export function HomeCategoryNavigation({ categories }: HomeCategoryNavigationProps) {
   const visibleCategories = categories.filter(
     (category) => category.slug !== "uncategorized",
   );
@@ -19,9 +17,24 @@ export function HomeCategoryNavigation({
   if (visibleCategories.length === 0) return null;
 
   return (
-    <nav aria-label="Categorias do blog">
-      <ul className="grid grid-cols-2 gap-px bg-[#d9d9d9] md:grid-cols-5">
-        {visibleCategories.map((category, index) => {
+    <nav aria-labelledby="home-categories-heading" className="min-w-0">
+      <div className="mb-3 flex items-end justify-between gap-3 sm:mb-4">
+        <h2
+          id="home-categories-heading"
+          className="font-display text-lg font-medium leading-tight tracking-[-0.01em] text-[#171416] sm:text-xl"
+        >
+          Explore por categoria
+        </h2>
+        <Link
+          href="/categorias"
+          className="shrink-0 text-sm text-[#373435] underline decoration-[#a6a6a6] underline-offset-4 transition-colors hover:text-[#7c05f2] hover:decoration-[#7c05f2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c05f2]"
+        >
+          Todas as categorias
+        </Link>
+      </div>
+
+      <ul className="grid grid-cols-2 gap-2 md:grid-cols-5">
+        {visibleCategories.map((category) => {
           const children = (category.children?.nodes ?? []).filter(
             (child) => child.slug !== "uncategorized",
           );
@@ -31,7 +44,7 @@ export function HomeCategoryNavigation({
           return (
             <li
               key={category.databaseId}
-              className={`relative min-w-0 bg-white ${index === visibleCategories.length - 1 && visibleCategories.length % 2 === 1 ? "col-span-2 md:col-span-1" : ""}`}
+              className={`relative min-w-0 rounded-xl border bg-white transition-colors duration-200 motion-reduce:transition-none ${isOpen ? "border-[#aaa] md:z-20" : "border-[#dedede] hover:border-[#aaa]"}`}
               onPointerEnter={(event) => {
                 if (event.pointerType === "mouse" && children.length > 0) {
                   setOpenSlug(category.slug);
@@ -61,23 +74,29 @@ export function HomeCategoryNavigation({
                   aria-expanded={isOpen}
                   aria-controls={menuId}
                   onClick={(event) => {
-                    const isTouchLayout = window.matchMedia("(hover: none)").matches;
-                    if (event.detail === 0 || !isTouchLayout) {
+                    const mouseClick = event.detail > 0 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+                    if (mouseClick) {
                       setOpenSlug(category.slug);
-                    } else {
-                      setOpenSlug((current) =>
-                        current === category.slug ? null : category.slug,
-                      );
+                      return;
                     }
+                    setOpenSlug((current) => current === category.slug ? null : category.slug);
                   }}
-                  className={`flex min-h-[4.25rem] w-full items-center px-4 py-3 text-left font-display text-sm font-normal leading-[1.4] transition-colors duration-200 motion-reduce:transition-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#7c05f2] sm:px-5 md:min-h-[4.5rem] md:text-[13px] ${isOpen ? "bg-[#0d0d0d] text-white" : "bg-white text-[#0d0d0d] hover:bg-[#f1f1f1]"}`}
+                  className="flex min-h-[3.75rem] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left font-display text-sm font-medium leading-[1.35] text-[#171416] transition-colors duration-200 hover:bg-[#f7f6f5] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#7c05f2] motion-reduce:transition-none sm:px-4 md:min-h-[4rem] md:text-[13px]"
                 >
-                  {category.name}
+                  <span>{category.name}</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    className={`size-3.5 shrink-0 text-[#6b6668] transition-transform duration-200 ${isOpen ? "rotate-180" : ""} motion-reduce:transition-none`}
+                  >
+                    <path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </button>
               ) : (
                 <Link
                   href={`/${category.slug}`}
-                  className="flex min-h-[4.25rem] items-center px-4 py-3 font-display text-sm font-normal leading-[1.4] text-[#0d0d0d] transition-colors duration-200 motion-reduce:transition-none hover:bg-[#f1f1f1] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#7c05f2] sm:px-5 md:min-h-[4.5rem] md:text-[13px]"
+                  className="flex min-h-[3.75rem] items-center rounded-xl px-3.5 py-3 font-display text-sm font-medium leading-[1.35] text-[#171416] transition-colors duration-200 hover:bg-[#f7f6f5] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#7c05f2] motion-reduce:transition-none sm:px-4 md:min-h-[4rem] md:text-[13px]"
                 >
                   {category.name}
                 </Link>
@@ -87,28 +106,32 @@ export function HomeCategoryNavigation({
                 <div
                   id={menuId}
                   aria-hidden={!isOpen}
-                  className={`${isOpen ? "grid" : "hidden"} gap-3 bg-white px-4 py-4 shadow-[0_10px_24px_rgba(13,13,13,0.14)] md:absolute md:left-0 md:top-full md:z-30 md:w-72 md:border md:border-[#d9d9d9] md:px-5 ${index >= visibleCategories.length - 2 ? "md:right-0 md:left-auto" : ""}`}
+                  inert={!isOpen}
+                  style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
+                  className={`grid overflow-hidden transition-[grid-template-rows,opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:absolute md:left-0 md:top-[calc(100%+0.5rem)] md:z-30 md:w-72 ${isOpen ? "visible translate-y-0 opacity-100 md:visible md:translate-y-0 md:opacity-100" : "invisible pointer-events-none -translate-y-1 opacity-0 md:invisible"} ${visibleCategories.indexOf(category) >= visibleCategories.length - 2 ? "md:right-0 md:left-auto" : ""}`}
                 >
-                  <Link
-                    href={`/${category.slug}`}
-                    onClick={() => setOpenSlug(null)}
-                    className="text-sm font-normal text-[#0d0d0d] underline underline-offset-4 hover:text-[#7c05f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
-                  >
-                    Ver todas: {category.name}
-                  </Link>
-                  <ul className="grid gap-x-4 gap-y-2 sm:grid-cols-2 md:grid-cols-1">
-                    {children.map((child) => (
-                      <li key={child.databaseId}>
-                        <Link
-                          href={`/${child.slug}`}
-                          onClick={() => setOpenSlug(null)}
-                          className="block text-sm leading-5 text-[#373435] underline decoration-transparent underline-offset-4 hover:text-[#7c05f2] hover:decoration-[#7c05f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
-                        >
-                          {child.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="min-h-0 overflow-hidden rounded-xl border border-[#dedede] bg-white p-4 md:p-5">
+                    <Link
+                      href={`/${category.slug}`}
+                      onClick={() => setOpenSlug(null)}
+                      className="inline-block text-sm font-medium text-[#171416] underline decoration-[#aaa] underline-offset-4 hover:text-[#7c05f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
+                    >
+                      Ver todos em {category.name}
+                    </Link>
+                    <ul className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2 md:grid-cols-1">
+                      {children.map((child) => (
+                        <li key={child.databaseId}>
+                          <Link
+                            href={`/${child.slug}`}
+                            onClick={() => setOpenSlug(null)}
+                            className="block text-sm leading-5 text-[#494547] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#7c05f2] hover:decoration-[#7c05f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
+                          >
+                            {child.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               )}
             </li>

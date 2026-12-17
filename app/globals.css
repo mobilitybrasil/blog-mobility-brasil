@@ -466,6 +466,15 @@ html.acessibilidade-audio #barraAcessibilidade * {
   touch-action: pan-x pan-y;
 }
 
+.editorial-banner-track {
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.editorial-banner-track::-webkit-scrollbar {
+  display: none;
+}
+
 .editorial-track::-webkit-scrollbar {
   height: 4px;
 }
@@ -483,13 +492,31 @@ html.acessibilidade-audio #barraAcessibilidade * {
   cursor: grabbing;
 }
 
-.editorial-card {
-  transform: translateY(var(--editorial-parallax, 0px));
-  transition: transform 180ms ease-out;
+.editorial-banner-slide {
+  grid-auto-rows: 1fr;
+}
+
+.editorial-banner-image,
+.editorial-banner-copy {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-banner-art {
+  inset: 12px !important;
+  width: calc(100% - 24px) !important;
+  height: calc(100% - 24px) !important;
+  transform: translate3d(var(--editorial-image-shift, 0px), 0, 0);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-banner-copy {
+  transform: translate3d(var(--editorial-copy-shift, 0px), 0, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .editorial-card {
+  .editorial-banner-image,
+  .editorial-banner-copy,
+  .editorial-banner-art {
     transform: none;
     transition: none;
   }

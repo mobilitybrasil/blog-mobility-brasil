@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUpRightIcon } from "@/components/layout/icons";
 import { formatDate, stripHtml } from "@/lib/format";
 import type { PostListItem } from "@/types/wordpress";
 import { WordPressImage } from "./WordPressImage";
 
 interface EditorialCarouselProps {
-  /** Artigos em ordem cronológica; todos permanecem no HTML renderizado no servidor. */
+  /** The three newest articles; all slides remain in the server-rendered HTML. */
   posts: PostListItem[];
 }
 
-function buildPostHref(post: PostListItem): string {
+function postHref(post: PostListItem): string {
   const category = post.categories?.nodes[0]?.slug ?? "sem-categoria";
   return `/${category}/${post.slug}`;
 }
@@ -22,37 +23,23 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
   const suppressClickRef = useRef(false);
   const frameRef = useRef<number | null>(null);
   const reduceMotionRef = useRef(false);
-  const [progress, setProgress] = useState(0);
-  const [canGoBack, setCanGoBack] = useState(false);
-  const [canGoForward, setCanGoForward] = useState(posts.length > 3);
-  const [current, setCurrent] = useState(1);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   const syncTrack = useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const percent = maxScroll === 0 ? 0 : track.scrollLeft / maxScroll;
-    setProgress(Math.round(percent * 100));
-    setCanGoBack(track.scrollLeft > 2);
-    setCanGoForward(track.scrollLeft < maxScroll - 2);
 
-    const cards = Array.from(
-      track.querySelectorAll<HTMLElement>("[data-editorial-card]"),
-    );
-    const center = track.scrollLeft + track.clientWidth / 2;
-    let firstVisibleIndex = -1;
-    for (const [index, card] of cards.entries()) {
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      if (firstVisibleIndex === -1 && card.offsetLeft + card.offsetWidth > track.scrollLeft + 2) {
-        firstVisibleIndex = index;
-      }
-      if (!reduceMotionRef.current) {
-        const offset = Math.max(-1, Math.min(1, (cardCenter - center) / track.clientWidth));
-        card.style.setProperty("--editorial-parallax", `${offset * 2}px`);
-      }
-    }
-    setCurrent(Math.max(1, firstVisibleIndex + 1));
-  }, []);
+    const slideWidth = track.clientWidth || 1;
+    const position = track.scrollLeft / slideWidth;
+    const activeIndex = Math.max(0, Math.min(posts.length - 1, Math.round(position)));
+    setCurrentIndex(activeIndex);
+
+    track.querySelectorAll<HTMLElement>("[data-editorial-slide]").forEach((slide, index) => {
+      const distance = Math.max(-1, Math.min(1, index - position));
+      slide.style.setProperty("--editorial-image-shift", `${distance * 7}px`);
+      slide.style.setProperty("--editorial-copy-shift", `${distance * -5}px`);
+    });
+  }, [posts.length]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -61,8 +48,9 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
     const updateMotion = () => {
       reduceMotionRef.current = motionQuery.matches;
       if (motionQuery.matches) {
-        track.querySelectorAll<HTMLElement>("[data-editorial-card]").forEach((card) => {
-          card.style.setProperty("--editorial-parallax", "0px");
+        track.querySelectorAll<HTMLElement>("[data-editorial-slide]").forEach((slide) => {
+          slide.style.setProperty("--editorial-image-shift", "0px");
+          slide.style.setProperty("--editorial-copy-shift", "0px");
         });
       }
     };
@@ -73,6 +61,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
         syncTrack();
       });
     };
+
     updateMotion();
     syncTrack();
     motionQuery.addEventListener("change", updateMotion);
@@ -84,13 +73,13 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
       window.removeEventListener("resize", onScroll);
       if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
     };
-  }, [syncTrack, posts.length]);
+  }, [syncTrack]);
 
-  function moveTrack(direction: -1 | 1) {
+  function goTo(index: number) {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollBy({
-      left: direction * track.clientWidth * 0.76,
+    track.scrollTo({
+      left: index * track.clientWidth,
       behavior: reduceMotionRef.current ? "instant" : "smooth",
     });
   }
@@ -99,38 +88,54 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
 
   return (
     <section aria-labelledby="recent-stories-heading" className="min-w-0">
-      <div className="mb-4 flex items-end justify-between gap-4 border-b border-[#d9d9d9] pb-3 sm:mb-5">
-        <div>
-          <p className="mb-1 text-xs leading-5 tracking-[0.06em] text-[#555]">Leituras recentes</p>
-          <h2
-            id="recent-stories-heading"
-            className="font-display text-[1.55rem] font-normal leading-[1.2] tracking-[-0.015em] text-[#0d0d0d] sm:text-[1.8rem]"
-          >
-            Publicações recentes
-          </h2>
-        </div>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <span aria-live="off" className="hidden min-w-[3.25rem] text-right font-display text-xs tabular-nums text-[#555] sm:block">
-            {String(current).padStart(2, "0")} / {String(posts.length).padStart(2, "0")}
+      <div className="mb-3 flex items-center justify-between gap-4 sm:mb-4">
+        <h2
+          id="recent-stories-heading"
+          className="font-display text-sm font-medium leading-5 text-[#373435]"
+        >
+          Publicações recentes
+        </h2>
+
+        <div className="flex shrink-0 items-center gap-3">
+          <span aria-live="polite" aria-atomic="true" className="min-w-[3.25rem] text-right font-display text-xs tabular-nums text-[#555]">
+            {String(currentIndex + 1).padStart(2, "0")} / {String(posts.length).padStart(2, "0")}
           </span>
-          <button
-            type="button"
-            aria-label="Ver publicações anteriores"
-            disabled={!canGoBack}
-            onClick={() => moveTrack(-1)}
-            className="flex size-10 items-center justify-center rounded-full border border-[#c8c8c8] text-lg text-[#0d0d0d] transition-colors hover:border-[#0d0d0d] hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
-          >
-            <span aria-hidden="true">←</span>
-          </button>
-          <button
-            type="button"
-            aria-label="Ver próximas publicações"
-            disabled={!canGoForward}
-            onClick={() => moveTrack(1)}
-            className="flex size-10 items-center justify-center rounded-full border border-[#c8c8c8] text-lg text-[#0d0d0d] transition-colors hover:border-[#0d0d0d] hover:bg-[#f1f1f1] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
-          >
-            <span aria-hidden="true">→</span>
-          </button>
+          <div role="group" aria-label="Escolher publicação" className="hidden items-center gap-1.5 sm:flex">
+            {posts.map((post, index) => (
+              <button
+                key={post.databaseId}
+                type="button"
+                aria-label={`Ir para publicação ${index + 1}: ${post.title}`}
+                aria-current={currentIndex === index ? "true" : undefined}
+                onClick={() => goTo(index)}
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7c05f2] motion-reduce:transition-none ${currentIndex === index ? "w-6 bg-[#7c05f2]" : "w-1.5 bg-[#b9b7b8] hover:bg-[#555]"}`}
+              />
+            ))}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label="Publicação anterior"
+              disabled={currentIndex === 0}
+              onClick={() => goTo(currentIndex - 1)}
+              className="flex size-10 items-center justify-center rounded-xl border border-[#d3d1d2] text-[#171416] transition-colors hover:border-[#8f8b8d] hover:bg-[#f4f3f1] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
+                <path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label="Próxima publicação"
+              disabled={currentIndex === posts.length - 1}
+              onClick={() => goTo(currentIndex + 1)}
+              className="flex size-10 items-center justify-center rounded-xl border border-[#d3d1d2] text-[#171416] transition-colors hover:border-[#8f8b8d] hover:bg-[#f4f3f1] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
+                <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -138,9 +143,9 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
         ref={trackRef}
         role="region"
         aria-roledescription="carrossel"
-        aria-label="Artigos recentes"
+        aria-label="Três artigos mais recentes"
         tabIndex={0}
-        className="editorial-track -mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3 sm:gap-5 lg:gap-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
+        className="editorial-track editorial-banner-track flex snap-x snap-mandatory overflow-x-auto rounded-2xl border border-[#dedede] bg-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7c05f2]"
         onPointerDown={(event) => {
           if (event.pointerType !== "mouse" || event.button !== 0) return;
           dragRef.current = {
@@ -168,6 +173,17 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
           dragRef.current.moved = false;
         }}
         onPointerCancel={() => { dragRef.current.moved = false; }}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "ArrowRight" && currentIndex < posts.length - 1) {
+            event.preventDefault();
+            goTo(currentIndex + 1);
+          }
+          if (event.key === "ArrowLeft" && currentIndex > 0) {
+            event.preventDefault();
+            goTo(currentIndex - 1);
+          }
+        }}
         onClickCapture={(event) => {
           if (suppressClickRef.current) {
             event.preventDefault();
@@ -177,7 +193,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
         onDragStart={(event) => event.preventDefault()}
       >
         {posts.map((post, index) => {
-          const href = buildPostHref(post);
+          const href = postHref(post);
           const image = post.featuredImage?.node;
           const category = post.categories?.nodes[0]?.name;
           const excerpt = stripHtml(post.excerpt);
@@ -185,73 +201,62 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
           return (
             <article
               key={post.databaseId}
-              data-editorial-card
-              className="editorial-card min-w-0 shrink-0 basis-[84%] snap-start sm:basis-[47%] lg:basis-[31%]"
+              data-editorial-slide
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} de ${posts.length}`}
+              className="editorial-banner-slide grid min-w-full shrink-0 snap-start md:grid-cols-[minmax(0,1.16fr)_minmax(20rem,0.84fr)]"
             >
               <Link
                 href={href}
                 aria-label={`Ler artigo: ${post.title}`}
                 draggable={false}
-                className="group mb-3 block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c05f2] sm:mb-4"
+                className="editorial-banner-image relative block aspect-[5/3] overflow-hidden bg-[#f4f3f1] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#7c05f2]"
               >
-                <span className="relative block aspect-[5/3] overflow-hidden bg-[#f1f1f1]">
-                  {image?.sourceUrl && (
-                    <WordPressImage
-                      src={image.sourceUrl}
-                      srcSet={image.srcSet}
-                      alt={image.altText ?? post.title}
-                      fill
-                      sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 84vw"
-                      className="object-contain transition-opacity duration-300 ease-out group-hover:opacity-90 motion-reduce:transition-none"
-                      priority={index === 0}
-                      width={image.mediaDetails?.width}
-                      height={image.mediaDetails?.height}
-                    />
-                  )}
-                </span>
+                {image?.sourceUrl && (
+                  <WordPressImage
+                    src={image.sourceUrl}
+                    srcSet={image.srcSet}
+                    alt={image.altText ?? post.title}
+                    fill
+                    sizes="(min-width: 768px) 58vw, 100vw"
+                    className="editorial-banner-art object-contain"
+                    priority={index === 0}
+                    width={image.mediaDetails?.width}
+                    height={image.mediaDetails?.height}
+                  />
+                )}
               </Link>
-              <p className="text-xs leading-[1.5] text-[#555]">
-                {category ? `${category} · ` : ""}
-                <time dateTime={post.date}>{formatDate(post.date)}</time>
-              </p>
-              <h3 className="mt-1.5 font-display text-lg font-normal leading-[1.3] tracking-[-0.01em] text-[#0d0d0d] sm:text-xl">
+
+              <div className="editorial-banner-copy flex min-w-0 flex-col justify-center px-5 py-5 sm:px-7 sm:py-7 md:px-8 lg:px-10">
+                <p className="text-xs leading-5 text-[#5a5758] sm:text-sm">
+                  {category ? `${category} · ` : ""}
+                  <time dateTime={post.date}>{formatDate(post.date)}</time>
+                </p>
+                <h3 className="mt-2 font-display text-[1.45rem] font-medium leading-[1.18] tracking-[-0.02em] text-[#171416] sm:text-[1.8rem] lg:text-[2rem]">
+                  <Link
+                    href={href}
+                    className="decoration-1 underline decoration-transparent underline-offset-4 transition-colors hover:text-[#6b08ce] hover:decoration-[#6b08ce] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7c05f2]"
+                  >
+                    {post.title}
+                  </Link>
+                </h3>
+                {excerpt && (
+                  <p className="mt-3 line-clamp-3 max-w-[50ch] text-sm leading-[1.6] text-[#4d494b] sm:mt-4 sm:text-base">
+                    {excerpt}
+                  </p>
+                )}
                 <Link
                   href={href}
-                  className="underline decoration-transparent decoration-1 underline-offset-4 transition-colors hover:text-[#7c05f2] hover:decoration-[#7c05f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
+                  className="mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-[#d1ced0] px-4 text-sm font-medium text-[#171416] transition-colors hover:border-[#171416] hover:bg-[#f4f3f1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
                 >
-                  {post.title}
+                  Ler artigo
+                  <ArrowUpRightIcon className="size-3.5" />
                 </Link>
-              </h3>
-              {excerpt && (
-                <p className="mt-2 line-clamp-3 text-sm leading-[1.55] text-[#555]">
-                  {excerpt}
-                </p>
-              )}
+              </div>
             </article>
           );
         })}
-      </div>
-
-      <div className="mt-2 flex items-center gap-4">
-        <div
-          role="progressbar"
-          aria-label="Progresso pelas publicações"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progress}
-          className="h-px flex-1 overflow-hidden bg-[#d9d9d9]"
-        >
-          <div
-            className="h-full bg-[#555] transition-[width] duration-150 motion-reduce:transition-none"
-            style={{ width: `${posts.length > 3 ? Math.max(8, progress) : 100}%` }}
-          />
-        </div>
-        <Link
-          href="/buscar"
-          className="shrink-0 text-sm text-[#0d0d0d] underline decoration-[#a6a6a6] underline-offset-4 transition-colors hover:text-[#7c05f2] hover:decoration-[#7c05f2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7c05f2]"
-        >
-          Buscar outros artigos
-        </Link>
       </div>
     </section>
   );

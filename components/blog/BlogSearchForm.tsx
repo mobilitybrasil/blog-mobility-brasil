@@ -15,7 +15,7 @@ export function BlogSearchForm({
     <form
       action="/buscar"
       role="search"
-      className={`flex w-full max-w-3xl items-stretch gap-2 border bg-white p-1.5 transition-colors focus-within:border-[#7c05f2] ${homepage ? "rounded-none border-[#0d0d0d] shadow-none focus-within:ring-2 focus-within:ring-[#7c05f2] focus-within:ring-offset-2" : "rounded-md border-[var(--color-brand-divider)] shadow-sm"} ${compact ? "max-w-none" : ""}`}
+      className={`flex w-full max-w-3xl items-stretch gap-2 border bg-white p-1.5 transition-colors focus-within:border-[#7c05f2] ${homepage ? "rounded-xl border-[#c9c6c7] shadow-none focus-within:ring-2 focus-within:ring-[#7c05f2] focus-within:ring-offset-2" : "rounded-md border-[var(--color-brand-divider)] shadow-sm"} ${compact ? "max-w-none" : ""}`}
     >
       {!homepage && (
         <label className="sr-only" htmlFor="blog-search">
@@ -41,7 +41,7 @@ export function BlogSearchForm({
       </div>
       <button
         type="submit"
-          className={`inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] ${homepage ? "rounded-none bg-[#7c05f2] hover:bg-[#6300c7]" : "rounded-[4px] bg-[color:var(--color-brand-black)] hover:bg-neutral-800"}`}
+          className={`inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] ${homepage ? "rounded-lg bg-[#7c05f2] hover:bg-[#6300c7]" : "rounded-[4px] bg-[color:var(--color-brand-black)] hover:bg-neutral-800"}`}
       >
         Buscar
       </button>
