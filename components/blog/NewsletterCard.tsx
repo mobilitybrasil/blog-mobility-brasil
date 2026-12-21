@@ -113,7 +113,7 @@ export function NewsletterCard({
         <form
           onSubmit={handleSubmit}
           aria-label="Inscrever-se na newsletter"
-          className={`flex items-center justify-between gap-2 bg-white px-3 py-2.5 transition-colors ${isHome ? "min-h-12 rounded-[2px] border px-2 py-1.5" : "rounded-[4px] border-b"} ${
+            className={`flex items-center justify-between gap-2 bg-white px-3 py-2.5 transition-colors ${isHome ? "min-h-12 rounded-md border px-2 py-1.5 sm:px-3" : "rounded-[4px] border-b"} ${
             invalid
               ? "border-red-500 shadow-[0_0_5px_rgba(255,0,0,0.3)]"
               : isHome
@@ -144,7 +144,7 @@ export function NewsletterCard({
           <button
             type="submit"
             disabled={status === "submitting" || status === "ok"}
-            className={`shrink-0 text-[14px] font-semibold tracking-[0.1px] disabled:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] ${isHome ? "min-h-10 rounded-[2px] bg-[#7c05f2] px-4 text-white transition-colors hover:bg-[#6300c7]" : "text-black underline"}`}
+            className={`shrink-0 text-[14px] font-semibold tracking-[0.1px] disabled:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] ${isHome ? "min-h-10 rounded-md bg-[#7c05f2] px-3 text-white transition-colors hover:bg-[#6300c7] sm:px-4" : "text-black underline"}`}
           >
             {status === "idle" && "Inscrever-se"}
             {status === "submitting" && "Enviando..."}

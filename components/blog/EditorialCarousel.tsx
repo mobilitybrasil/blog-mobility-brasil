@@ -96,11 +96,11 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
           Publicações recentes
         </h2>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <span aria-live="polite" aria-atomic="true" className="min-w-[3.25rem] text-right font-display text-xs tabular-nums text-[#555]">
-            {String(currentIndex + 1).padStart(2, "0")} / {String(posts.length).padStart(2, "0")}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <span aria-live="polite" aria-atomic="true" className="sr-only">
+            Artigo {currentIndex + 1} de {posts.length}
           </span>
-          <div role="group" aria-label="Escolher publicação" className="hidden items-center gap-1.5 sm:flex">
+          <div role="group" aria-label="Escolher publicação" className="flex items-center gap-1.5">
             {posts.map((post, index) => (
               <button
                 key={post.databaseId}
@@ -112,13 +112,13 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
               />
             ))}
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 rounded-full border border-[#e2dfe1] bg-[#f1efef] p-1">
             <button
               type="button"
               aria-label="Publicação anterior"
               disabled={currentIndex === 0}
               onClick={() => goTo(currentIndex - 1)}
-              className="flex size-10 items-center justify-center rounded-xl border border-[#d3d1d2] text-[#171416] transition-colors hover:border-[#8f8b8d] hover:bg-[#f4f3f1] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
+              className="group flex size-9 items-center justify-center rounded-full text-[#454143] transition-[background-color,color,transform] duration-200 hover:bg-[#7c05f2] hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:text-[#a7a3a5] disabled:hover:bg-transparent disabled:hover:text-[#a7a3a5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] motion-reduce:transition-none"
             >
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
                 <path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -129,7 +129,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
               aria-label="Próxima publicação"
               disabled={currentIndex === posts.length - 1}
               onClick={() => goTo(currentIndex + 1)}
-              className="flex size-10 items-center justify-center rounded-xl border border-[#d3d1d2] text-[#171416] transition-colors hover:border-[#8f8b8d] hover:bg-[#f4f3f1] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
+              className="group flex size-9 items-center justify-center rounded-full text-[#454143] transition-[background-color,color,transform] duration-200 hover:bg-[#7c05f2] hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:text-[#a7a3a5] disabled:hover:bg-transparent disabled:hover:text-[#a7a3a5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] motion-reduce:transition-none"
             >
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
                 <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -248,7 +248,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
                 )}
                 <Link
                   href={href}
-                  className="mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-[#d1ced0] px-4 text-sm font-medium text-[#171416] transition-colors hover:border-[#171416] hover:bg-[#f4f3f1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2]"
+                  className="mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-[#7c05f2] px-5 text-sm font-semibold text-white shadow-[0_5px_16px_rgba(124,5,242,0.18)] transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#6500c9] hover:shadow-[0_8px_20px_rgba(124,5,242,0.24)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7c05f2] motion-reduce:transform-none motion-reduce:transition-none"
                 >
                   Ler artigo
                   <ArrowUpRightIcon className="size-3.5" />

@@ -8,7 +8,7 @@ export function BlogHero() {
             Blog da Mobility Brasil
         </p>
         <h1 className="max-w-[27ch] font-display text-[2rem] font-normal leading-[1.14] tracking-[-0.02em] text-[#0d0d0d] sm:text-[2.5rem] lg:text-[2.85rem]">
-          Cadeiras de rodas, acessibilidade e tecnologia assistiva
+          Tudo sobre Cadeiras de rodas, acessibilidade e tecnologia assistiva
         </h1>
       </div>
 

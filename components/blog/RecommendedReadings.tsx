@@ -44,7 +44,7 @@ export function RecommendedReadings({ posts }: RecommendedReadingsProps) {
 
           return (
             <li key={post.databaseId}>
-              <article className="group grid h-full grid-cols-[minmax(6.75rem,0.78fr)_minmax(0,1.22fr)] gap-3 rounded-xl border border-[#dedede] bg-white p-3 transition-colors duration-200 hover:border-[#aaa] motion-reduce:transition-none sm:gap-4 sm:p-3.5">
+              <article className="group grid h-full grid-cols-1 gap-3 rounded-xl border border-[#dedede] bg-white p-3 transition-colors duration-200 hover:border-[#aaa] motion-reduce:transition-none min-[26rem]:grid-cols-[minmax(6.75rem,0.78fr)_minmax(0,1.22fr)] sm:gap-4 sm:p-3.5">
                 <Link
                   href={href}
                   aria-label={`Ler artigo: ${post.title}`}

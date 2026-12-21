@@ -498,7 +498,7 @@ html.acessibilidade-audio #barraAcessibilidade * {
   grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .editorial-banner-slide {
     grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
   }
