@@ -33,7 +33,7 @@ export function HeaderDesktopNav({ categories }: HeaderDesktopNavProps) {
   }, []);
 
   return (
-    <ul className="flex items-center gap-4 xl:gap-8">
+    <ul className="flex items-center gap-2 2xl:gap-5">
       {categories.map((category) => {
         const children = category.children?.nodes ?? [];
         const hasChildren = children.length > 0;
@@ -57,7 +57,7 @@ export function HeaderDesktopNav({ categories }: HeaderDesktopNavProps) {
           >
             <Link
               href={href}
-              className="font-display flex items-center gap-1.5 py-2 text-[12px] font-medium uppercase italic tracking-[0.05em] text-white transition-opacity hover:opacity-80"
+              className="font-display flex items-center gap-1 py-2 text-[11px] font-medium uppercase italic tracking-[0.04em] text-white transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white 2xl:text-[12px]"
               aria-haspopup={hasChildren || undefined}
               aria-expanded={hasChildren ? isOpen : undefined}
             >
@@ -93,7 +93,7 @@ export function HeaderDesktopNav({ categories }: HeaderDesktopNavProps) {
       <li>
         <Link
           href="/categorias"
-          className="font-display flex items-center py-2 text-[12px] font-semibold uppercase italic tracking-[0.05em] text-white underline-offset-4 transition-opacity hover:opacity-80 hover:underline"
+          className="font-display flex items-center py-2 text-[11px] font-semibold uppercase italic tracking-[0.04em] text-white underline-offset-4 transition-opacity hover:opacity-80 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white 2xl:text-[12px]"
         >
           Ver todas
         </Link>

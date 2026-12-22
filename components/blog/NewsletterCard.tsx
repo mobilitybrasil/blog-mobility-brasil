@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const EMAIL_REGEX = /@.*\.[A-Za-z]/;
 
@@ -9,6 +9,8 @@ type Status = "idle" | "submitting" | "ok" | "error";
 interface NewsletterCardProps {
   /** URL da política de privacidade exibida no rodapé do card. */
   privacyUrl?: string;
+  /** Composição editorial horizontal usada apenas na página inicial. */
+  variant?: "sidebar" | "home";
 }
 
 /**
@@ -18,8 +20,11 @@ interface NewsletterCardProps {
  * por ora a integração de destino vive em `lib/uappi.ts` e pode ser
  * substituída por um endpoint dedicado do WordPress no futuro.
  */
-export function NewsletterCard({ privacyUrl = "#" }: NewsletterCardProps = {}) {
-  const emailInputId = useId();
+export function NewsletterCard({
+  privacyUrl = "#",
+  variant = "sidebar",
+}: NewsletterCardProps = {}) {
+  const isHome = variant === "home";
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [invalid, setInvalid] = useState(false);
@@ -71,33 +76,56 @@ export function NewsletterCard({ privacyUrl = "#" }: NewsletterCardProps = {}) {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-[8px] bg-[#5e5e5e] px-2.5 py-[17px]">
-      <div className="flex flex-col gap-3">
-        <p className="font-display text-[20px] font-medium tracking-[2px] text-white">
-          Newsletter
+    <section
+      aria-labelledby={isHome ? "home-newsletter-heading" : undefined}
+      className={
+        isHome
+          ? "grid gap-5 border-y border-[#d9d9d9] py-6 sm:grid-cols-[minmax(0,1fr)_minmax(22rem,0.85fr)] sm:items-center sm:gap-8 sm:py-7"
+          : "flex flex-col gap-4 rounded-[8px] bg-[#5e5e5e] px-2.5 py-[17px]"
+      }
+    >
+      <div className={isHome ? "flex flex-col gap-2" : "flex flex-col gap-3"}>
+        {isHome ? (
+          <h2
+            id="home-newsletter-heading"
+            className="font-display text-xl font-normal leading-[1.25] tracking-[-0.015em] text-[#0d0d0d] sm:text-[1.4rem]"
+          >
+            Receba novos guias da Mobility
+          </h2>
+        ) : (
+          <p className="font-display text-[20px] font-medium tracking-[2px] text-white">
+            Newsletter
+          </p>
+        )}
+        {!isHome && <div className="h-px w-full bg-white/40" />}
+        <p
+          className={
+            isHome
+              ? "max-w-[58ch] text-sm leading-6 text-[#555]"
+              : "text-[12px] leading-[1.4] tracking-[0.6px] text-white"
+          }
+        >
+          Cadastre-se e receba artigos, orientações e novidades direto no seu e-mail.
         </p>
-        <div className="h-px w-full bg-white/40" />
       </div>
 
-      <div className="flex flex-col gap-2.5">
-        <p className="text-[12px] leading-[1.4] tracking-[0.6px] text-white">
-          Cadastre-se e receba nossas atualizações direto no seu e-mail.
-        </p>
-
+      <div className={isHome ? "flex flex-col gap-2" : "flex flex-col gap-2.5"}>
         <form
           onSubmit={handleSubmit}
           aria-label="Inscrever-se na newsletter"
-          className={`flex items-center justify-between gap-2 rounded-[4px] border-b bg-white px-3 py-2.5 transition-colors ${
+            className={`flex items-center justify-between gap-2 bg-white px-3 py-2.5 transition-colors ${isHome ? "min-h-12 rounded-md border px-2 py-1.5 sm:px-3" : "rounded-[4px] border-b"} ${
             invalid
               ? "border-red-500 shadow-[0_0_5px_rgba(255,0,0,0.3)]"
-              : "border-[#e7e7e7]"
+              : isHome
+                ? "border-[#8a8a8a]"
+                : "border-[#e7e7e7]"
           }`}
         >
-          <label htmlFor={emailInputId} className="sr-only">
+          <label htmlFor={isHome ? "home-newsletter-email" : "sidebar-newsletter-email"} className="sr-only">
             E-mail
           </label>
           <input
-            id={emailInputId}
+            id={isHome ? "home-newsletter-email" : "sidebar-newsletter-email"}
             type="email"
             placeholder="E-mail"
             required
@@ -111,12 +139,12 @@ export function NewsletterCard({ privacyUrl = "#" }: NewsletterCardProps = {}) {
               }
             }}
             disabled={status === "submitting"}
-            className="min-w-0 flex-1 bg-transparent text-[14px] tracking-[0.28px] text-black placeholder:text-black/60 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[14px] tracking-[0.28px] text-black placeholder:text-[#555] focus:outline-none"
           />
           <button
             type="submit"
             disabled={status === "submitting" || status === "ok"}
-            className="shrink-0 text-[14px] font-semibold tracking-[0.28px] text-black underline disabled:no-underline"
+            className={`shrink-0 text-[14px] font-semibold tracking-[0.1px] disabled:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] ${isHome ? "min-h-10 rounded-md bg-[#7c05f2] px-3 text-white transition-colors hover:bg-[#6300c7] sm:px-4" : "text-black underline"}`}
           >
             {status === "idle" && "Inscrever-se"}
             {status === "submitting" && "Enviando..."}
@@ -125,13 +153,19 @@ export function NewsletterCard({ privacyUrl = "#" }: NewsletterCardProps = {}) {
           </button>
         </form>
 
-        <p className="text-[12px] leading-[1.4] tracking-[0.6px] text-white">
+        <p
+          className={
+            isHome
+              ? "text-xs leading-5 text-[#555]"
+              : "text-[12px] leading-[1.4] tracking-[0.6px] text-white"
+          }
+        >
           Ao inscrever-se, você concorda com a nossa{" "}
           <a href={privacyUrl} className="underline">
             política de privacidade.
           </a>
         </p>
       </div>
-    </div>
+    </section>
   );
 }

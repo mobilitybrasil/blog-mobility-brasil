@@ -3,8 +3,8 @@ import Link from "next/link";
 import { AngleRightIcon } from "@/components/layout/icons";
 import { formatDate, getReadingMinutes } from "@/lib/format";
 import { STORE_URL } from "@/lib/site";
-import { PostShareButton } from "./PostShareButton";
 import { WordPressImage } from "./WordPressImage";
+import { PostShareButton } from "./PostShareButton";
 
 interface PostHeroProps {
   title: string;
@@ -108,7 +108,7 @@ export function PostHero({
             <WordPressImage
               src={featuredImage.sourceUrl}
               srcSet={featuredImage.srcSet}
-              alt={featuredImage.altText?.trim() || title}
+              alt={featuredImage.altText ?? title}
               priority
               sizes="(min-width: 1024px) calc(100vw - 108px), 100vw"
               className="size-full object-cover"

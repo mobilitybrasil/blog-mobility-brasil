@@ -40,7 +40,7 @@ const helveticaNeue = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Mobilidade, acessibilidade e tecnologia assistiva",
+    default: "Tudo sobre Cadeiras de rodas, acessibilidade e tecnologia assistiva",
     template: "%s · Mobility Brasil",
   },
   description:
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     siteName: "Blog Mobility Brasil",
-    title: "Mobilidade, acessibilidade e tecnologia assistiva · Mobility Brasil",
+    title: "Tudo sobre Cadeiras de rodas, acessibilidade e tecnologia assistiva · Mobility Brasil",
     description:
       "Conteúdo sobre cadeiras de rodas, acessibilidade e tecnologia assistiva para apoiar escolhas de mobilidade no dia a dia.",
     url: SITE_URL,
