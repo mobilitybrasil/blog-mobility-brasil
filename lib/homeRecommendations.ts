@@ -18,7 +18,7 @@ export function selectRecommendedPosts(
   posts: PostListItem[],
   excludedPosts: PostListItem[],
   now = new Date(),
-  limit = 4,
+  limit = 8,
 ): PostListItem[] {
   const excluded = new Set(excludedPosts.map((post) => post.databaseId));
   const candidates = posts.filter((post) => !excluded.has(post.databaseId));

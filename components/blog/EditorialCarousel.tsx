@@ -31,7 +31,10 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
 
     const slideWidth = track.clientWidth || 1;
     const position = track.scrollLeft / slideWidth;
-    const activeIndex = Math.max(0, Math.min(posts.length - 1, Math.round(position)));
+    const selectedSlot = Math.round(position);
+    const activeIndex = posts.length
+      ? ((selectedSlot % posts.length) + posts.length) % posts.length
+      : 0;
     setCurrentIndex(activeIndex);
 
     track.querySelectorAll<HTMLElement>("[data-editorial-slide]").forEach((slide, index) => {
@@ -43,8 +46,9 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || posts.length === 0) return;
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let settleTimer: number | undefined;
     const updateMotion = () => {
       reduceMotionRef.current = motionQuery.matches;
       if (motionQuery.matches) {
@@ -55,6 +59,23 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
       }
     };
     const onScroll = () => {
+      if (settleTimer !== undefined) window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        const slideWidth = track.clientWidth || 1;
+        const selectedSlot = Math.round(track.scrollLeft / slideWidth);
+        const firstMiddleSlot = posts.length;
+        const afterMiddleSlot = posts.length * 2;
+
+        if (selectedSlot < firstMiddleSlot || selectedSlot >= afterMiddleSlot) {
+          const canonicalIndex = ((selectedSlot % posts.length) + posts.length) % posts.length;
+          track.scrollTo({
+            left: (firstMiddleSlot + canonicalIndex) * slideWidth,
+            behavior: "instant",
+          });
+          syncTrack();
+        }
+      }, 140);
+
       if (frameRef.current !== null) return;
       frameRef.current = window.requestAnimationFrame(() => {
         frameRef.current = null;
@@ -62,6 +83,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
       });
     };
 
+    track.scrollLeft = track.clientWidth * posts.length;
     updateMotion();
     syncTrack();
     motionQuery.addEventListener("change", updateMotion);
@@ -71,15 +93,37 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
       motionQuery.removeEventListener("change", updateMotion);
       track.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      if (settleTimer !== undefined) window.clearTimeout(settleTimer);
       if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
     };
-  }, [syncTrack]);
+  }, [posts.length, syncTrack]);
 
   function goTo(index: number) {
     const track = trackRef.current;
     if (!track) return;
+    const slideWidth = track.clientWidth || 1;
+    const currentSlot = Math.round(track.scrollLeft / slideWidth);
+    const canonicalIndex = ((index % posts.length) + posts.length) % posts.length;
+    const candidates = [canonicalIndex, canonicalIndex + posts.length, canonicalIndex + posts.length * 2];
+    const targetSlot = candidates.reduce((closest, candidate) =>
+      Math.abs(candidate - currentSlot) < Math.abs(closest - currentSlot) ? candidate : closest,
+    );
+
     track.scrollTo({
-      left: index * track.clientWidth,
+      left: targetSlot * slideWidth,
+      behavior: reduceMotionRef.current ? "instant" : "smooth",
+    });
+  }
+
+  function moveBy(direction: -1 | 1) {
+    const track = trackRef.current;
+    if (!track) return;
+    const slideWidth = track.clientWidth || 1;
+    const currentSlot = Math.round(track.scrollLeft / slideWidth);
+    const canonicalIndex = ((currentSlot % posts.length) + posts.length) % posts.length;
+
+    track.scrollTo({
+      left: (posts.length + canonicalIndex + direction) * slideWidth,
       behavior: reduceMotionRef.current ? "instant" : "smooth",
     });
   }
@@ -116,9 +160,8 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
             <button
               type="button"
               aria-label="Publicação anterior"
-              disabled={currentIndex === 0}
-              onClick={() => goTo(currentIndex - 1)}
-              className="group flex size-9 items-center justify-center rounded-full text-[#454143] transition-[background-color,color,transform] duration-200 hover:bg-[#7c05f2] hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:text-[#a7a3a5] disabled:hover:bg-transparent disabled:hover:text-[#a7a3a5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] motion-reduce:transition-none"
+              onClick={() => moveBy(-1)}
+              className="group flex size-9 items-center justify-center rounded-full text-[#454143] transition-[background-color,color,transform] duration-200 hover:bg-[#7c05f2] hover:text-white active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] motion-reduce:transition-none"
             >
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
                 <path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -127,9 +170,8 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
             <button
               type="button"
               aria-label="Próxima publicação"
-              disabled={currentIndex === posts.length - 1}
-              onClick={() => goTo(currentIndex + 1)}
-              className="group flex size-9 items-center justify-center rounded-full text-[#454143] transition-[background-color,color,transform] duration-200 hover:bg-[#7c05f2] hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:text-[#a7a3a5] disabled:hover:bg-transparent disabled:hover:text-[#a7a3a5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] motion-reduce:transition-none"
+              onClick={() => moveBy(1)}
+              className="group flex size-9 items-center justify-center rounded-full text-[#454143] transition-[background-color,color,transform] duration-200 hover:bg-[#7c05f2] hover:text-white active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7c05f2] motion-reduce:transition-none"
             >
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
                 <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -143,7 +185,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
         ref={trackRef}
         role="region"
         aria-roledescription="carrossel"
-        aria-label="Três artigos mais recentes"
+        aria-label="Três artigos mais recentes. Arraste para navegar."
         tabIndex={0}
         className="editorial-track editorial-banner-track flex snap-x snap-mandatory overflow-x-auto rounded-2xl border border-[#dedede] bg-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7c05f2]"
         onPointerDown={(event) => {
@@ -175,13 +217,13 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
         onPointerCancel={() => { dragRef.current.moved = false; }}
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
-          if (event.key === "ArrowRight" && currentIndex < posts.length - 1) {
+          if (event.key === "ArrowRight") {
             event.preventDefault();
-            goTo(currentIndex + 1);
+            moveBy(1);
           }
-          if (event.key === "ArrowLeft" && currentIndex > 0) {
+          if (event.key === "ArrowLeft") {
             event.preventDefault();
-            goTo(currentIndex - 1);
+            moveBy(-1);
           }
         }}
         onClickCapture={(event) => {
@@ -192,7 +234,9 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
         }}
         onDragStart={(event) => event.preventDefault()}
       >
-        {posts.map((post, index) => {
+        {[...posts, ...posts, ...posts].map((post, index) => {
+          const cycle = Math.floor(index / posts.length);
+          const postIndex = index % posts.length;
           const href = postHref(post);
           const image = post.featuredImage?.node;
           const category = post.categories?.nodes[0]?.name;
@@ -200,16 +244,18 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
 
           return (
             <article
-              key={post.databaseId}
+              key={`${cycle}-${post.databaseId}`}
               data-editorial-slide
               role="group"
               aria-roledescription="slide"
-              aria-label={`${index + 1} de ${posts.length}`}
+              aria-label={`${postIndex + 1} de ${posts.length}`}
+              aria-hidden={cycle !== 1}
               className="editorial-banner-slide grid w-full min-w-0 shrink-0 snap-start"
             >
               <Link
                 href={href}
                 aria-label={`Ler artigo: ${post.title}`}
+                tabIndex={cycle === 1 ? undefined : -1}
                 draggable={false}
                 className="editorial-banner-image relative block aspect-[5/3] overflow-hidden bg-[#f4f3f1] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#7c05f2]"
               >
@@ -221,7 +267,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
                     fill
                     sizes="(min-width: 768px) 58vw, 100vw"
                     className="editorial-banner-art object-contain"
-                    priority={index === 0}
+                    priority={cycle === 1 && postIndex === 0}
                     width={image.mediaDetails?.width}
                     height={image.mediaDetails?.height}
                   />
@@ -236,6 +282,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
                 <h3 className="mt-2 font-display text-[1.45rem] font-medium leading-[1.18] tracking-[-0.02em] text-[#171416] sm:text-[1.8rem] lg:text-[2rem]">
                   <Link
                     href={href}
+                    tabIndex={cycle === 1 ? undefined : -1}
                     className="decoration-1 underline decoration-transparent underline-offset-4 transition-colors hover:text-[#6b08ce] hover:decoration-[#6b08ce] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7c05f2]"
                   >
                     {post.title}
@@ -248,6 +295,7 @@ export function EditorialCarousel({ posts }: EditorialCarouselProps) {
                 )}
                 <Link
                   href={href}
+                  tabIndex={cycle === 1 ? undefined : -1}
                   className="mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-[#7c05f2] px-5 text-sm font-semibold text-white shadow-[0_5px_16px_rgba(124,5,242,0.18)] transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#6500c9] hover:shadow-[0_8px_20px_rgba(124,5,242,0.24)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7c05f2] motion-reduce:transform-none motion-reduce:transition-none"
                 >
                   Ler artigo
